@@ -80,6 +80,16 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(by_no["US-04"]["约定归还日"], "未约定")
         self.assertEqual(by_no["TH-04"]["约定归还日"], "未约定")
 
+    def test_handover_default_and_override(self):
+        from services import get_duty_now, get_handover_at, set_duty_now, set_handover_at
+
+        self.assertEqual(get_handover_at(self.session), HANDOVER_AT)
+        self.assertEqual(get_duty_now(self.session), HANDOVER_AT)
+        set_handover_at(self.session, datetime(2026, 12, 19, 9, 0))
+        self.assertEqual(get_duty_now(self.session), datetime(2026, 12, 19, 9, 0))
+        set_duty_now(self.session, datetime(2026, 12, 19, 10, 0))
+        self.assertEqual(get_duty_now(self.session), datetime(2026, 12, 19, 10, 0))
+
     def test_import_is_idempotent(self):
         result = import_reference_dir(self.session, REFERENCE_DIR)
         self.assertEqual(result.equipment_total, 36)

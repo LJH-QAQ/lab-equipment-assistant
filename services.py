@@ -20,6 +20,7 @@ from database import Equipment, Loan, SessionLocal, Setting
 from schemas import HANDOVER_AT
 
 SETTING_DUTY_NOW = "duty_now"
+SETTING_HANDOVER = "handover_at"
 DATETIME_FMT = "%Y-%m-%d %H:%M"
 DATE_FMT = "%Y-%m-%d"
 
@@ -69,12 +70,29 @@ def _required(value, message: str) -> str:
 # ── 值班时间 ──
 
 
-def get_duty_now(session: Session) -> datetime:
-    """当前值班时间默认取交接时点，可在界面调整，用于判断逾期。"""
-    row = session.get(Setting, SETTING_DUTY_NOW)
+def get_handover_at(session: Session) -> datetime:
+    """交接时点：默认取资料里的 2026-12-18 17:00，可在界面按便笺修改。"""
+    row = session.get(Setting, SETTING_HANDOVER)
     if row and row.value.strip():
         return parse_dt(row.value)
     return HANDOVER_AT
+
+
+def set_handover_at(session: Session, moment: datetime) -> None:
+    row = session.get(Setting, SETTING_HANDOVER)
+    if row is None:
+        session.add(Setting(key=SETTING_HANDOVER, value=format_dt(moment)))
+    else:
+        row.value = format_dt(moment)
+    session.commit()
+
+
+def get_duty_now(session: Session) -> datetime:
+    """当前值班时间：未单独设置时跟随交接时点，用于判断逾期。"""
+    row = session.get(Setting, SETTING_DUTY_NOW)
+    if row and row.value.strip():
+        return parse_dt(row.value)
+    return get_handover_at(session)
 
 
 def set_duty_now(session: Session, moment: datetime) -> None:

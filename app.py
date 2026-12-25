@@ -21,6 +21,7 @@ from services import (
     equipment_history,
     format_dt,
     get_duty_now,
+    get_handover_at,
     import_reference_data,
     import_reference_dir,
     list_equipment,
@@ -31,6 +32,7 @@ from services import (
     parse_dt,
     return_equipment,
     set_duty_now,
+    set_handover_at,
     summary,
 )
 
@@ -43,6 +45,7 @@ NAV = [
     ("return", "办理归还", "inbox"),
     ("history", "设备与历史", "history"),
     ("ledger", "全部登记", "table_rows"),
+    ("clues", "资料线索", "sticky_note_2"),
     ("import", "数据导入", "upload_file"),
 ]
 
@@ -502,6 +505,37 @@ def render_ledger(duty, kpi, outstanding, equipment, ledger) -> None:
         data_table(LEDGER_COLUMNS, order_rows(rows), "登记行")
 
 
+def render_clues(duty, kpi, outstanding, equipment, ledger) -> None:
+    ui.label("资料线索").classes("text-xl font-semibold text-slate-900")
+    ui.label("便笺和群聊只提供线索，不改变登记簿").classes("text-sm text-slate-500 -mt-2")
+    banner(
+        "群里的申请、声明和老师回复都不单独改账；借还以实际交付与点收签认为准。"
+        "有疑问时回到「全部登记」核对。",
+        "info",
+        "slate",
+    )
+    with ui.row().classes("w-full gap-5 items-start flex-wrap"):
+        for filename, icon_name in (
+            ("交班便笺.txt", "sticky_note_2"),
+            ("实训室群聊.txt", "forum"),
+        ):
+            path = REFERENCE_DIR / filename
+            with ui.card().classes(
+                "flex-1 min-w-[360px] p-5 gap-2 border border-white/70 shadow-sm bg-white/85"
+            ):
+                with ui.row().classes("items-center gap-2"):
+                    ui.icon(icon_name, size="18px").classes("text-amber-500")
+                    ui.label(filename).classes("text-sm font-semibold text-slate-700")
+                if path.exists():
+                    ui.label(path.read_text(encoding="utf-8-sig")).classes(
+                        "text-xs text-slate-600 leading-relaxed"
+                    ).style("white-space: pre-wrap")
+                else:
+                    ui.label("文件不存在，请检查 data/reference/").classes(
+                        "text-xs text-slate-400"
+                    )
+
+
 def render_import(duty, kpi, outstanding, equipment, ledger) -> None:
     ui.label("数据导入").classes("text-xl font-semibold text-slate-900")
     ui.label("从两份资料建账 / 更新账").classes("text-sm text-slate-500 -mt-2")
@@ -511,6 +545,23 @@ def render_import(duty, kpi, outstanding, equipment, ledger) -> None:
         "info",
         "slate",
     )
+
+    with ui.card().classes("w-full p-5 gap-3 border border-white/70 shadow-sm bg-white/85"):
+        card_title("交接时点", "按交班便笺填写，用于逾期判断与顶栏显示")
+        with SessionLocal() as session:
+            handover = get_handover_at(session)
+        with ui.row().classes("w-full items-center gap-3"):
+            ui.input(
+                "交接时点（YYYY-MM-DD HH:MM）",
+                value=current.get("handover_input") or format_dt(handover),
+                on_change=lambda e: current.update(handover_input=e.value),
+            ).props("outlined dense").classes("w-72")
+            ui.button(
+                "保存交接时点", icon="schedule",
+                on_click=lambda: save_handover(
+                    current.get("handover_input") or format_dt(handover)
+                ),
+            ).props("flat color=slate-700")
 
     with ui.card().classes("w-full p-5 gap-3 border border-white/70 shadow-sm bg-white/85"):
         card_title("使用 data/reference 下的参考资料")
@@ -632,6 +683,27 @@ def submit_return(state: dict, duty: datetime) -> None:
     content.refresh()
 
 
+def save_handover(value: str) -> None:
+    try:
+        moment = parse_dt(value)
+    except ServiceError as exc:
+        ui.notify(str(exc), type="negative")
+        return
+    with SessionLocal() as session:
+        set_handover_at(session, moment)
+        duty = get_duty_now(session)
+    for key, text in (
+        ("handover_label", f"交接时点 {format_dt(moment)}"),
+        ("duty_label", f"值班 {format_dt(duty)}"),
+    ):
+        label = current.get(key)
+        if label is not None:
+            label.set_text(text)
+    current["handover_input"] = format_dt(moment)
+    ui.notify(f"交接时点已设为 {format_dt(moment)}", type="positive")
+    content.refresh()
+
+
 def do_import_reference() -> None:
     try:
         with SessionLocal() as session:
@@ -682,6 +754,7 @@ RENDERERS = {
     "return": render_return,
     "history": render_history,
     "ledger": render_ledger,
+    "clues": render_clues,
     "import": render_import,
 }
 
@@ -776,6 +849,8 @@ def index() -> None:
     )
 
     duty, _, *_ = load_all()
+    with SessionLocal() as session:
+        handover = get_handover_at(session)
 
     with ui.row().classes("w-full no-wrap items-stretch").style(
         "margin:0; width:100%; min-height:100vh"
@@ -829,8 +904,12 @@ def index() -> None:
                 )
                 ui.badge("本地运行").props("color=amber-8 text-color=black")
                 ui.space()
-                ui.label(f"值班 {format_dt(duty)}").classes("text-xs text-white")
-                ui.label("交接时点 2026-12-18 17:00").classes("text-[11px] text-white")
+                current["duty_label"] = ui.label(
+                    f"值班 {format_dt(duty)}"
+                ).classes("text-xs text-white")
+                current["handover_label"] = ui.label(
+                    f"交接时点 {format_dt(handover)}"
+                ).classes("text-[11px] text-white")
             content()
 
 
