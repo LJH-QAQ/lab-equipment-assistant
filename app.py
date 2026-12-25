@@ -722,11 +722,11 @@ def index() -> None:
         <style>
           body {
             background:
-              radial-gradient(circle at 10% 6%, rgba(245, 158, 11, .18), transparent 36%),
-              radial-gradient(circle at 92% 10%, rgba(251, 113, 133, .14), transparent 38%),
-              radial-gradient(circle at 84% 94%, rgba(249, 115, 22, .16), transparent 40%),
-              radial-gradient(circle at 6% 90%, rgba(234, 179, 8, .13), transparent 38%),
-              linear-gradient(180deg, #fdf8f2 0%, #fffdfa 42%, #fdf4e8 100%);
+              radial-gradient(circle at 10% 6%, rgba(59, 130, 246, .18), transparent 36%),
+              radial-gradient(circle at 92% 10%, rgba(16, 185, 129, .16), transparent 38%),
+              radial-gradient(circle at 84% 94%, rgba(249, 115, 22, .14), transparent 40%),
+              radial-gradient(circle at 6% 90%, rgba(139, 92, 246, .14), transparent 38%),
+              linear-gradient(180deg, #f7fbff 0%, #ffffff 42%, #f7fdfa 100%);
             background-attachment: fixed;
             min-height: 100vh;
           }
@@ -734,7 +734,7 @@ def index() -> None:
             content: "";
             position: fixed;
             inset: 0;
-            background-image: radial-gradient(rgba(120, 72, 20, .055) 1px, transparent 1px);
+            background-image: radial-gradient(rgba(15, 23, 42, .055) 1px, transparent 1px);
             background-size: 22px 22px;
             pointer-events: none;
             z-index: 0;
@@ -748,13 +748,13 @@ def index() -> None:
             z-index: 1;
           }
           .q-card { border-radius: 14px; }
-          .brand-grad { background: linear-gradient(180deg, #241a12 0%, #3a2a1c 100%); }
+          .brand-grad { background: linear-gradient(180deg, #0b1220 0%, #16233a 100%); }
           .topbar-grad {
             background: linear-gradient(
               120deg,
-              rgba(217, 119, 6, .95),
-              rgba(245, 158, 11, .92) 45%,
-              rgba(251, 146, 60, .92)
+              rgba(37, 99, 235, .96),
+              rgba(14, 165, 233, .92) 45%,
+              rgba(16, 185, 129, .92)
             );
           }
           .q-table th { color: #64748b; font-weight: 600; font-size: 12px; }
@@ -811,14 +811,14 @@ def index() -> None:
             with ui.row().classes(
                 "topbar-grad text-white px-6 h-14 items-center gap-3 shadow-lg w-full"
             ).style("flex:0 0 auto"):
-                ui.icon("precision_manufacturing", size="24px").classes("text-white")
+                ui.icon("precision_manufacturing", size="24px").classes("text-amber-400")
                 ui.label("实训室设备借用与归还").classes(
                     "text-base font-semibold tracking-wide"
                 )
-                ui.badge("本地运行").props("color=white text-color=black")
+                ui.badge("本地运行").props("color=amber-8 text-color=black")
                 ui.space()
-                ui.label(f"值班 {format_dt(duty)}").classes("text-xs text-white/90")
-                ui.label("交接时点 2026-12-18 17:00").classes("text-[11px] text-white/75")
+                ui.label(f"值班 {format_dt(duty)}").classes("text-xs text-slate-300")
+                ui.label("交接时点 2026-12-18 17:00").classes("text-[11px] text-slate-400")
             content()
 
 
