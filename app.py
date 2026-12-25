@@ -813,7 +813,7 @@ def index() -> None:
             ).style("flex:0 0 auto"):
                 ui.icon("precision_manufacturing", size="24px").classes("text-amber-400")
                 ui.label("实训室设备借用与归还").classes(
-                    "text-base font-semibold tracking-wide text-amber-200"
+                    "text-base font-semibold tracking-wide text-white"
                 )
                 ui.badge("本地运行").props("color=amber-8 text-color=black")
                 ui.space()
