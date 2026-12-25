@@ -1,7 +1,7 @@
 """数据库层：纯 SQLAlchemy，不绑定任何 Web 框架。
 
-本地开发默认 data/lab_dev.db（练习库）；交付库通过环境变量 LAB_DB_PATH
-指向 data/lab.db，两者互不影响。运行数据库不进 Git。
+本地默认使用交付库 data/lab.db；练习时用环境变量 LAB_DB_PATH 指向副本，
+两者互不影响。运行数据库不进 Git。
 """
 import os
 from datetime import datetime
@@ -26,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-DB_PATH = Path(os.environ.get("LAB_DB_PATH", "").strip() or DATA_DIR / "lab_dev.db")
+DB_PATH = Path(os.environ.get("LAB_DB_PATH", "").strip() or DATA_DIR / "lab.db")
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip() or f"sqlite:///{DB_PATH}"
 
 engine = create_engine(

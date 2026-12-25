@@ -694,6 +694,18 @@ def content() -> None:
     if not current["return_form"]:
         current["return_form"] = fresh_return_form(duty)
     with ui.column().classes("w-full max-w-[1100px] p-6 gap-5"):
+        if kpi["设备总数"] == 0 and current["page"] != "import":
+            with ui.card().classes(
+                "w-full p-5 gap-2 border border-amber-200 shadow-sm bg-amber-50/90"
+            ):
+                ui.label("当前数据库还没有建账").classes("text-sm font-semibold text-amber-800")
+                ui.label(
+                    "请到「数据导入」导入 data/reference 下的两份 CSV，"
+                    "或运行 scripts/prepare_data.py 后再启动。"
+                ).classes("text-xs text-amber-700")
+                ui.button(
+                    "去数据导入", icon="upload_file", on_click=lambda: switch("import")
+                ).props("flat no-caps color=amber-9")
         RENDERERS[current["page"]](duty, kpi, outstanding, equipment, ledger)
 
 

@@ -45,11 +45,16 @@ python scripts/prepare_data.py                 # 按交接账建库
 python scripts/prepare_data.py --borrow-rb04   # 另外把 RB-04 借出，保持在外
 ```
 
-练习请另建一份副本，避免把练习记录混进交付账：
+软件默认读写 `data/lab.db`。练习时另建副本，用环境变量指向它启动，
+避免把练习记录混进交付账：
 
 ```powershell
 python scripts/prepare_data.py --db data/lab_dev.db
+$env:LAB_DB_PATH = "data/lab_dev.db"
+python app.py
 ```
+
+数据库为空时，页面顶部会提示先到「数据导入」建账。
 
 也可以打开软件「数据导入」页导入：默认读 `data/reference/`，或上传另外两份同表头 CSV。
 导入按资产编号、登记页码行号更新，重复导入不会产生重复记录；软件里新办的借还没有
