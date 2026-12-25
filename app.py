@@ -721,14 +721,42 @@ def index() -> None:
         """
         <style>
           body {
-            background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 42%, #f7f3ec 100%);
+            background:
+              radial-gradient(circle at 10% 6%, rgba(59, 130, 246, .18), transparent 36%),
+              radial-gradient(circle at 92% 10%, rgba(16, 185, 129, .16), transparent 38%),
+              radial-gradient(circle at 84% 94%, rgba(249, 115, 22, .14), transparent 40%),
+              radial-gradient(circle at 6% 90%, rgba(139, 92, 246, .14), transparent 38%),
+              linear-gradient(180deg, #f7fbff 0%, #ffffff 42%, #f7fdfa 100%);
             background-attachment: fixed;
             min-height: 100vh;
           }
-          .nicegui-content { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+          body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(15, 23, 42, .055) 1px, transparent 1px);
+            background-size: 22px 22px;
+            pointer-events: none;
+            z-index: 0;
+          }
+          .q-page { background: transparent !important; }
+          .nicegui-content {
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: none !important;
+            position: relative;
+            z-index: 1;
+          }
           .q-card { border-radius: 14px; }
           .brand-grad { background: linear-gradient(180deg, #0b1220 0%, #16233a 100%); }
-          .topbar-grad { background: linear-gradient(90deg, #0b1220 0%, #16233a 62%, #223248 100%); }
+          .topbar-grad {
+            background: linear-gradient(
+              120deg,
+              rgba(37, 99, 235, .96),
+              rgba(14, 165, 233, .92) 45%,
+              rgba(16, 185, 129, .92)
+            );
+          }
           .q-table th { color: #64748b; font-weight: 600; font-size: 12px; }
           .q-table tbody td { font-size: 13px; color: #1e293b; }
         </style>
