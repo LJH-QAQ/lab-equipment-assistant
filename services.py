@@ -219,6 +219,38 @@ def return_equipment(
     return loan
 
 
+def revert_return(
+    session: Session, *, loan_id: int, operator: str, reason: str = ""
+) -> Loan:
+    """撤销误点收：只允许该设备最近一次点收，且设备当前没有未收回记录。"""
+    loan = session.get(Loan, loan_id)
+    if loan is None:
+        raise ServiceError("找不到这条登记")
+    if loan.returned_at is None:
+        raise ServiceError("这条记录还没有点收，不能撤销")
+    operator = _required(operator, "请填写操作人")
+    latest = session.scalar(
+        select(Loan)
+        .where(Loan.equipment_id == loan.equipment_id, Loan.returned_at.is_not(None))
+        .order_by(Loan.returned_at.desc(), Loan.id.desc())
+    )
+    if latest is None or latest.id != loan.id:
+        raise ServiceError("只能撤销该设备最近一次点收")
+    pending = session.scalar(
+        select(Loan).where(
+            Loan.equipment_id == loan.equipment_id, Loan.returned_at.is_(None)
+        )
+    )
+    if pending is not None:
+        raise ServiceError("该设备已有未收回记录，请先处理后再撤销")
+    loan.returned_at = None
+    loan.returned_by_teacher = ""
+    text = f"撤销点收：{reason.strip() or '更正误点收'}（{operator} {format_dt(datetime.now())}）"
+    loan.note = f"{loan.note}；{text}" if loan.note else text
+    session.commit()
+    return loan
+
+
 # ── 查询视图 ──
 
 
@@ -229,6 +261,7 @@ def loan_view(loan: Loan, as_of: datetime) -> dict:
     if loan.returned_at is None and due is not None and as_of.date() > due:
         overdue_days = (as_of.date() - due).days
     return {
+        "记录ID": loan.id,
         "登记行": loan.register_ref or "—",
         "资产编号": equipment.asset_no,
         "设备名称": equipment.name,
@@ -251,6 +284,23 @@ def list_outstanding(session: Session, as_of: datetime) -> list[dict]:
         select(Loan).where(Loan.returned_at.is_(None)).order_by(Loan.borrowed_at, Loan.id)
     ).all()
     return [loan_view(loan, as_of) for loan in loans]
+
+
+def list_last_returns(session: Session) -> list[dict]:
+    """每台设备最近一次点收的记录，用于更正误点收。"""
+    loans = session.scalars(
+        select(Loan)
+        .where(Loan.returned_at.is_not(None))
+        .order_by(Loan.returned_at.desc(), Loan.id.desc())
+    ).all()
+    seen: set[int] = set()
+    rows = []
+    for loan in loans:
+        if loan.equipment_id in seen:
+            continue
+        seen.add(loan.equipment_id)
+        rows.append(loan_view(loan, loan.returned_at))
+    return rows
 
 
 def outstanding_csv(rows: list[dict], as_of: datetime) -> str:

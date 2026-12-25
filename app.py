@@ -25,6 +25,7 @@ from services import (
     import_reference_data,
     import_reference_dir,
     list_equipment,
+    list_last_returns,
     list_loans,
     list_outstanding,
     loan_view,
@@ -32,6 +33,7 @@ from services import (
     parse_date,
     parse_dt,
     return_equipment,
+    revert_return,
     set_duty_now,
     set_handover_at,
     summary,
@@ -343,6 +345,31 @@ def render_borrow(duty, kpi, outstanding, equipment, ledger) -> None:
             ).props("unelevated color=amber-8 text-color=black")
 
 
+def submit_revert(current: dict, duty: datetime) -> None:
+    form = current["return_form"]
+    loan_id = form.get("revert_id")
+    if not loan_id:
+        ui.notify("请选择一条已点收记录", type="warning")
+        return
+    try:
+        with SessionLocal() as session:
+            loan = revert_return(
+                session,
+                loan_id=int(loan_id),
+                operator=form.get("revert_operator", ""),
+                reason=form.get("revert_reason", ""),
+            )
+            asset_no = loan.equipment.asset_no
+    except ServiceError as exc:
+        ui.notify(str(exc), type="negative")
+        return
+    form["revert_id"] = None
+    form["revert_operator"] = ""
+    form["revert_reason"] = ""
+    ui.notify(f"已撤销 {asset_no} 最近一次点收，设备回到在借", type="positive")
+    content.refresh()
+
+
 def render_return(duty, kpi, outstanding, equipment, ledger) -> None:
     ui.label("办理归还").classes("text-xl font-semibold text-slate-900")
     ui.label("核对实物编号后点收，点收时间不得早于借出时间").classes(
@@ -399,6 +426,44 @@ def render_return(duty, kpi, outstanding, equipment, ledger) -> None:
                 "确认点收", icon="task_alt",
                 on_click=lambda: submit_return(current, duty),
             ).props("unelevated color=slate-900")
+
+    with SessionLocal() as session:
+        last_returns = list_last_returns(session)
+    revert_options = {
+        row["记录ID"]: f'{row["资产编号"]} · {row["借用人"]} · 点收 {row["点收时间"]}'
+        for row in last_returns
+    }
+    if form.get("revert_id") not in revert_options:
+        form["revert_id"] = next(iter(revert_options), None)
+    with ui.card().classes(
+        "w-full p-5 gap-3 border border-amber-200/70 shadow-sm bg-amber-50/80"
+    ):
+        card_title(
+            "更正：撤销最近一次点收",
+            "点收错设备时使用；只撤销该设备最近一次点收，并在备注里留下更正记录",
+        )
+        if not revert_options:
+            ui.label("暂无可撤销的点收记录").classes("text-xs text-slate-500")
+        else:
+            with ui.grid(columns=3).classes("w-full gap-4"):
+                ui.select(
+                    revert_options, value=form.get("revert_id"), label="已点收记录",
+                    on_change=lambda e: form.update(revert_id=e.value),
+                ).props("outlined dense")
+                ui.input(
+                    "操作人", value=form.get("revert_operator", ""),
+                    on_change=lambda e: form.update(revert_operator=e.value or ""),
+                ).props("outlined dense")
+                ui.input(
+                    "更正原因", value=form.get("revert_reason", ""),
+                    placeholder="例：点收了同型号的另一台",
+                    on_change=lambda e: form.update(revert_reason=e.value or ""),
+                ).props("outlined dense")
+            with ui.row().classes("w-full justify-end"):
+                ui.button(
+                    "撤销点收", icon="undo",
+                    on_click=lambda: submit_revert(current, duty),
+                ).props("flat color=amber-9")
 
 
 def render_history(duty, kpi, outstanding, equipment, ledger) -> None:

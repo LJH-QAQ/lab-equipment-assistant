@@ -101,6 +101,45 @@ class RulesTest(unittest.TestCase):
             self.assertIn(row["资产编号"], text)
         self.assertNotIn("已归还", text)
 
+    def test_revert_last_return(self):
+        from services import current_loan, list_last_returns, revert_return
+
+        return_equipment(
+            self.session,
+            asset_no="DK-01",
+            returned_at=datetime(2026, 12, 18, 17, 10),
+            teacher="陈佑楷",
+        )
+        target = next(
+            r for r in list_last_returns(self.session) if r["资产编号"] == "DK-01"
+        )
+        loan = revert_return(
+            self.session,
+            loan_id=target["记录ID"],
+            operator="陈佑楷",
+            reason="点收错设备",
+        )
+        self.assertIsNone(loan.returned_at)
+        self.assertIn("撤销点收", loan.note)
+        self.assertIsNotNone(current_loan(self.session, "DK-01"))
+
+    def test_revert_blocked(self):
+        from services import ServiceError, current_loan, list_last_returns, revert_return
+
+        pending = current_loan(self.session, "DK-01")
+        with self.assertRaises(ServiceError) as raised:
+            revert_return(self.session, loan_id=pending.id, operator="陈佑楷")
+        self.assertIn("还没有点收", str(raised.exception))
+
+        returned = next(
+            r for r in list_last_returns(self.session) if r["资产编号"] == "DK-01"
+        )
+        with self.assertRaises(ServiceError) as raised:
+            revert_return(
+                self.session, loan_id=returned["记录ID"], operator="陈佑楷"
+            )
+        self.assertIn("未收回记录", str(raised.exception))
+
     def test_import_is_idempotent(self):
         result = import_reference_dir(self.session, REFERENCE_DIR)
         self.assertEqual(result.equipment_total, 36)
