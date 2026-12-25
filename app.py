@@ -722,11 +722,11 @@ def index() -> None:
         <style>
           body {
             background:
-              radial-gradient(circle at 10% 6%, rgba(59, 130, 246, .18), transparent 36%),
-              radial-gradient(circle at 92% 10%, rgba(16, 185, 129, .16), transparent 38%),
-              radial-gradient(circle at 84% 94%, rgba(249, 115, 22, .14), transparent 40%),
-              radial-gradient(circle at 6% 90%, rgba(139, 92, 246, .14), transparent 38%),
-              linear-gradient(180deg, #f7fbff 0%, #ffffff 42%, #f7fdfa 100%);
+              radial-gradient(circle at 8% 4%, rgba(59, 130, 246, .16), transparent 34%),
+              radial-gradient(circle at 94% 8%, rgba(16, 185, 129, .15), transparent 36%),
+              radial-gradient(circle at 88% 92%, rgba(249, 115, 22, .13), transparent 38%),
+              radial-gradient(circle at 4% 88%, rgba(74, 222, 128, .10), transparent 36%),
+              linear-gradient(180deg, #f8fbff 0%, #ffffff 45%, #fbfdf8 100%);
             background-attachment: fixed;
             min-height: 100vh;
           }
@@ -734,7 +734,7 @@ def index() -> None:
             content: "";
             position: fixed;
             inset: 0;
-            background-image: radial-gradient(rgba(15, 23, 42, .055) 1px, transparent 1px);
+            background-image: radial-gradient(rgba(30, 64, 120, .05) 1px, transparent 1px);
             background-size: 22px 22px;
             pointer-events: none;
             z-index: 0;
@@ -813,7 +813,7 @@ def index() -> None:
             ).style("flex:0 0 auto"):
                 ui.icon("precision_manufacturing", size="24px").classes("text-amber-400")
                 ui.label("实训室设备借用与归还").classes(
-                    "text-base font-semibold tracking-wide"
+                    "text-base font-semibold tracking-wide text-amber-200"
                 )
                 ui.badge("本地运行").props("color=amber-8 text-color=black")
                 ui.space()
