@@ -28,6 +28,7 @@ from services import (
     list_loans,
     list_outstanding,
     loan_view,
+    outstanding_csv,
     parse_date,
     parse_dt,
     return_equipment,
@@ -168,11 +169,9 @@ def order_rows(rows: list[dict]) -> list[dict]:
 
 
 OUT_COLUMNS = [
-    {"name": "登记行", "label": "登记行", "field": "登记行", "align": "left"},
     {"name": "资产编号", "label": "资产编号", "field": "资产编号", "align": "left"},
     {"name": "设备", "label": "设备", "field": "设备", "align": "left"},
     {"name": "借用人", "label": "借用人", "field": "借用人", "align": "left"},
-    {"name": "用途", "label": "用途", "field": "用途", "align": "left"},
     {"name": "借出时间", "label": "借出时间", "field": "借出时间", "align": "left"},
     {"name": "约定归还日", "label": "约定归还日", "field": "约定归还日", "align": "left"},
     {"name": "状态", "label": "状态", "field": "状态", "align": "center"},
@@ -244,7 +243,17 @@ def render_overview(duty, kpi, outstanding, equipment, ledger) -> None:
         )
 
     with ui.card().classes("w-full p-5 gap-3 border border-white/70 shadow-sm bg-white/85"):
-        card_title("在借清单", f'{len(outstanding)} 台在外 · 点收后从这里消失')
+        with ui.row().classes("w-full items-center justify-between"):
+            ui.label("在借清单").classes("text-base font-semibold text-slate-800")
+            with ui.row().classes("items-center gap-3"):
+                ui.label(f"{len(outstanding)} 台在外 · 点收后从这里消失").classes(
+                    "text-xs text-slate-500"
+                )
+                ui.button(
+                    "导出交接单",
+                    icon="file_download",
+                    on_click=lambda: download_handover(duty, outstanding),
+                ).props("flat dense no-caps color=slate-700")
         data_table(OUT_COLUMNS, order_rows(outstanding), "资产编号")
 
 
@@ -681,6 +690,11 @@ def submit_return(state: dict, duty: datetime) -> None:
     state["return_form"] = fresh_return_form(duty)
     ui.notify(f'已点收 {view["资产编号"]}（{view["设备名称"]}）', type="positive")
     content.refresh()
+
+
+def download_handover(duty: datetime, outstanding: list[dict]) -> None:
+    content = outstanding_csv(outstanding, duty)
+    ui.download(content.encode("utf-8"), f"交接单_{duty:%Y%m%d_%H%M}.csv")
 
 
 def save_handover(value: str) -> None:

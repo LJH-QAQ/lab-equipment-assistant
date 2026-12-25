@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import csv
+import io
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -250,6 +251,30 @@ def list_outstanding(session: Session, as_of: datetime) -> list[dict]:
         select(Loan).where(Loan.returned_at.is_(None)).order_by(Loan.borrowed_at, Loan.id)
     ).all()
     return [loan_view(loan, as_of) for loan in loans]
+
+
+def outstanding_csv(rows: list[dict], as_of: datetime) -> str:
+    """交接单 CSV 文本（带 BOM，Excel 打开不乱码）；只包含当前在借设备。"""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["交接时点", format_dt(as_of)])
+    writer.writerow(["在借数量", len(rows)])
+    writer.writerow([])
+    writer.writerow(
+        [
+            "资产编号", "设备名称", "型号", "借用人", "用途",
+            "借出时间", "经手老师", "约定归还日", "逾期天数", "登记行",
+        ]
+    )
+    for row in rows:
+        writer.writerow(
+            [
+                row["资产编号"], row["设备名称"], row["型号"], row["借用人"], row["用途"],
+                row["借出时间"], row["经手老师"], row["约定归还日"],
+                row["逾期天数"] or 0, row["登记行"],
+            ]
+        )
+    return "\ufeff" + buffer.getvalue()
 
 
 def list_loans(

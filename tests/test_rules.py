@@ -90,6 +90,17 @@ class RulesTest(unittest.TestCase):
         set_duty_now(self.session, datetime(2026, 12, 19, 10, 0))
         self.assertEqual(get_duty_now(self.session), datetime(2026, 12, 19, 10, 0))
 
+    def test_export_outstanding_csv(self):
+        from services import outstanding_csv
+
+        rows = list_outstanding(self.session, HANDOVER_AT)
+        text = outstanding_csv(rows, HANDOVER_AT)
+        self.assertTrue(text.startswith("\ufeff"))
+        self.assertIn("逾期天数", text)
+        for row in rows:
+            self.assertIn(row["资产编号"], text)
+        self.assertNotIn("已归还", text)
+
     def test_import_is_idempotent(self):
         result = import_reference_dir(self.session, REFERENCE_DIR)
         self.assertEqual(result.equipment_total, 36)
