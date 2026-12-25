@@ -1,0 +1,13 @@
+# 密钥与本地配置
+.env
+
+# 运行数据库：由导入生成，不进 Git
+*.db
+data/uploads/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
