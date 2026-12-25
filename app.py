@@ -817,8 +817,8 @@ def index() -> None:
                 )
                 ui.badge("本地运行").props("color=amber-8 text-color=black")
                 ui.space()
-                ui.label(f"值班 {format_dt(duty)}").classes("text-xs text-slate-300")
-                ui.label("交接时点 2026-12-18 17:00").classes("text-[11px] text-slate-400")
+                ui.label(f"值班 {format_dt(duty)}").classes("text-xs text-white")
+                ui.label("交接时点 2026-12-18 17:00").classes("text-[11px] text-white")
             content()
 
 
