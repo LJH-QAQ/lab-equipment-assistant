@@ -58,8 +58,10 @@ python scripts/prepare_data.py --db data/lab_dev.db
 ## 启动
 
 ```powershell
-streamlit run app.py
+python app.py
 ```
+
+浏览器打开 http://localhost:8501。
 
 页面：交接概览 / 办理借出 / 办理归还 / 设备与历史 / 全部登记 / 数据导入。
 侧栏可以调整当前值班时间（默认取交接时点 2026-12-18 17:00），用于判断逾期。
@@ -94,8 +96,8 @@ python -m unittest discover -s tests -v
 
 ## 本版取舍
 
-- 采用 Streamlit + SQLite + SQLAlchemy：与上一项目的分层（界面 / 业务 / 数据 /
-  模型调用）一致，七天个人开发可控，不需要账号与云部署。
+- 界面采用 NiceGUI（Quasar + Tailwind 组件），数据用 SQLite + SQLAlchemy；
+  业务、AI、导入与界面分层，界面层可替换，规则与测试不受影响。
 - AI 只生成草案，不直接写账：核对成本低，且整理失败不会污染登记簿。
 - 离线规则替身保留：没有模型凭据时仍能验证导入、借还、查询等工程逻辑，
   但界面和测试都标明“未调用模型”（测试可脱离网络复跑）。
@@ -103,7 +105,7 @@ python -m unittest discover -s tests -v
 ## 目录
 
 ```
-app.py                 Streamlit 页面
+app.py                 NiceGUI 页面（python app.py 启动）
 services.py            借还规则、导入、交接概览
 ai.py                  课程模型调用、离线规则、草案校验
 database.py            SQLAlchemy 模型（设备台账 / 借用登记 / 设置）
